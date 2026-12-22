@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bartu'ya Papatyalar</title>
+
+<style>
+body {
+    margin: 0;
+    background: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+canvas {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bouquet" width="600" height="780"></canvas>
+
+<script>
+const canvas = document.getElementById("bouquet");
+const ctx = canvas.getContext("2d");
+
+const flowers = [
+    [120, 300, 47],
+    [480, 300, 47],
+    [190, 190, 50],
+    [410, 190, 50],
+    [300, 110, 55],
+    [300, 310, 52],
+    [170, 410, 44],
+    [430, 410, 44]
+];
+
+function progress(t) {
+    return Math.max(0, Math.min(1, t));
+}
+
+function stem(x, y, p) {
+    ctx.beginPath();
+    ctx.moveTo(300, 650);
+
+    for (let i = 0; i <= p * 80; i++) {
+        let a = i / 80;
+        ctx.lineTo(
+            300 + (x - 300) * Math.pow(a, 1.5),
+            650 + (y - 650) * a
+        );
+    }
+
+    ctx.strokeStyle = "#438b48";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.stroke();
+}
+
+function leaf(x, y, angle, p) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(p, p);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(40, -65, 115, -35);
+    ctx.quadraticCurveTo(65, 20, 0, 0);
+    ctx.fillStyle = "#367d45";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(55, -15, 105, -33);
+    ctx.strokeStyle = "#72a96b";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function daisy(x, y, r, p) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(p, p);
+
+    for (let i = 0; i < 14; i++) {
+        ctx.save();
+        ctx.rotate(i * Math.PI * 2 / 14);
+
+        const gradient = ctx.createLinearGradient(0, 0, r, 0);
+        gradient.addColorStop(0, "#c5c5c5");
+        gradient.addColorStop(0.6, "#ffffff");
+        gradient.addColorStop(1, "#fffdf0");
+
+        ctx.beginPath();
+        ctx.ellipse(r * 0.65, 0, r * 0.65,
+                    r * 0.19, 0, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = "#e8ae32";
+    ctx.fill();
+
+    for (let i = 0; i < 70; i++) {
+        let a = i * 2.4;
+        let d = Math.sqrt(i / 70) * r * 0.29;
+
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * d, Math.sin(a) * d,
+                1.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#b97a17";
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function ribbon(p) {
+    ctx.save();
+    ctx.translate(300, 585);
+    ctx.scale(p, p);
+    ctx.fillStyle = "#efa3bd";
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-120, -90, -100, 80, 0, 0);
+    ctx.bezierCurveTo(100, 80, 120, -90, 0, 0);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-8, 5);
+    ctx.lineTo(-70, 85);
+    ctx.lineTo(-35, 75);
+    ctx.lineTo(0, 15);
+    ctx.lineTo(45, 85);
+    ctx.lineTo(70, 65);
+    ctx.lineTo(8, 5);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fillStyle = "#f7bbd1";
+    ctx.fill();
+
+    ctx.restore();
+}
+
+const start = performance.now();
+
+function animate(now) {
+    const t = (now - start) / 1000;
+
+    ctx.clearRect(0, 0, 600, 780);
+
+    flowers.forEach(([x, y, r], i) => {
+        stem(x, y, progress((t - i * 0.15) / 1.7));
+    });
+
+    let l = progress((t - 2) / 1.2);
+
+    leaf(278, 515, -2.8, l);
+    leaf(320, 480, -0.5, l);
+    leaf(245, 410, -2.8, l);
+    leaf(355, 390, -0.5, l);
+
+    flowers.forEach(([x, y, r], i) => {
+        let p = progress((t - 3 - i * 0.4) / 0.8);
+        daisy(x, y, r, p);
+    });
+
+    ribbon(progress((t - 7) / 1));
+
+    ctx.globalAlpha = progress((t - 8.5) / 2);
+    ctx.fillStyle = "#f5b8c8";
+    ctx.font = "italic 36px Georgia";
+    ctx.textAlign = "center";
+    ctx.fillText("Seni Seviyorum Bartu", 300, 735);
+    ctx.globalAlpha = 1;
+
+    if (t < 11) {
+        requestAnimationFrame(animate);
+    }
+}
+
+requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
